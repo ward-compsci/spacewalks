@@ -8,3 +8,7 @@
 *.png
 
 __pycache__/
+
+# pytest
+.coverage
+htmlcov
