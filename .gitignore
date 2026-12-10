@@ -8,6 +8,7 @@
 *.png
 
 __pycache__/
+.pytest*
 
 # pytest
 .coverage
