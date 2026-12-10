@@ -4,7 +4,7 @@ import re
 import matplotlib.pyplot as plt
 import pandas as pd
 
-def main(input_file, output_file, graph_file):
+def main(input_file, output_file, duration_by_astronaut_output_file, graph_file):
     """
     Clean json to csv and plot cumulative space walk duration
 
@@ -28,6 +28,12 @@ def main(input_file, output_file, graph_file):
     # Convert and export data to CSV file
     write_dataframe_to_csv(eva_data, output_file)
 
+    # Calculate summary table for total EVA per astronaut
+    duration_by_astronaut_df = summary_duration_by_astronaut(eva_data)
+
+    # Save summary duration data by each astronaut to CSV file
+    write_dataframe_to_csv(duration_by_astronaut_df, duration_by_astronaut_output_file)
+
     # Sort dataframe by date ready to be plotted (date values are on x-axis)
     eva_data.sort_values("date", inplace=True)
 
@@ -35,6 +41,27 @@ def main(input_file, output_file, graph_file):
     plot_cumulative_time_in_space(eva_data, graph_file)
 
     print("--END--")
+
+
+def summary_duration_by_astronaut(df):
+    """
+    Summarise the duration data by each astronaut and saves resulting table to a CSV file
+
+    Args: 
+        df (pd.DataFrame): Input dataframe to be summarised
+
+    
+    Returns:
+        sum_by_astro (pd.DataFrame): Data frame with a row for each astronaut and a summarised column 
+    """
+    print(f'Calculating summary of total EVA time by astronaut')
+    subset = df.loc[:,['crew', 'duration']] # subset to work with only relevant columns
+    subset = add_duration_hours(subset) # need duration_hours for easier calcs
+    subset = subset.drop('duration', axis=1) # dropping the extra 'duration' column as it contains string values not suitable for calculations
+    subset = subset.groupby('crew').sum()
+    subset = subset.reset_index() # make group index a column in the dataframe
+    return subset
+
 
 def calculate_crew_size(crew):
     """
@@ -52,6 +79,7 @@ def calculate_crew_size(crew):
     else:
         return len(re.split(r';', crew))-1
 
+
 def add_crew_size_column(df):
     """
     Add crew_size column to the dataset containing the value of the crew size
@@ -68,6 +96,7 @@ def add_crew_size_column(df):
         calculate_crew_size
     )
     return df_copy
+
 
 def read_json_to_dataframe(input_file):
     """
@@ -167,14 +196,15 @@ def add_duration_hours(df):
 if __name__ == "__main__":
 
     if len(sys.argv) < 3:
-        input_file = "./data/eva-data.json"
-        output_file = "./results/eva-data.csv"
-        print("Using default input and output filenames")
+        input_file = 'data/eva-data.json'
+        output_file = 'results/eva-data.csv'
+        print(f'Using default input and output filenames')
     else:
-        input_file = sys.argv[1] # sys.argv[0] is the Python script
+        input_file = sys.argv[1]
         output_file = sys.argv[2]
-        print(f"Using input : {input_file}\nOutput : {output_file}")
+        print('Using custom input and output filenames')
 
-    graph_file = "./results/cumulative_eva_graph.png"
+    graph_file = 'results/cumulative_eva_graph.png'
+    duration_by_astronaut_output_file = 'results/duration_by_astronaut.csv'
 
-    main(input_file = input_file, output_file = output_file, graph_file = graph_file)
+    main(input_file, output_file, duration_by_astronaut_output_file, graph_file)
