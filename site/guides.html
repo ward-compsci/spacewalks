@@ -335,11 +335,17 @@
   <h1>Guides</h1>
 
 <h2 id="changing-the-output-filename">Changing the output filename</h2>
-<p>For a chosen output filename in the <code>results</code> subdirectory define the optional arguments for the main call of <code>eva_data_analysis.py</code> (remembering to wrap in quotation marks if using spaces):</p>
+<p>For a chosen output filename define the optional arguments for the main call of <code>eva_data_analysis.py</code> (remembering to wrap in quotation marks if using spaces):</p>
 <pre><code class="language-python">python -m src.eva_data_analysis &quot;input file&quot; &quot;output file&quot;
 </code></pre>
-<p>For the output filename <code>eva-results.csv</code> and provided data file:</p>
+<p>The input file is assumed to be the default provided data file <code>data/eva-data.json</code>.
+For the output filename <code>eva-results.csv</code> using the default <code>results/</code> subdirectory, you would then set the arguments as:</p>
 <pre><code class="language-python">python -m src.eva_data_analysis data/eva-data.json results/eva_results.csv
+</code></pre>
+<p>If you want to use a new subdirectory e.g. <code>clean/</code> just prepend the chosen filename with the subdirectory name e.g. <code>clean/eva-data.json</code>. Use only the filename if you wish to save to the project root directory (although this is not recommended). The scripts for both examples are below:</p>
+<pre><code class="language-python">python -m src.eva_data_analysis data/eva-data.json clean/eva_results.csv
+
+python -m src.eva_data_analysis data/eva-data.json eva_results.csv
 </code></pre>
 
 
